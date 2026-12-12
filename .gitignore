@@ -1,0 +1,38 @@
+# ---------------------------------------------------------------------------
+#  UupIsoMaker - Git ignore rules
+# ---------------------------------------------------------------------------
+
+# Build output
+build/
+build-*/
+dist/
+out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*.ninja
+.ninja_deps
+.ninja_log
+
+# Compile artefacts
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+*.res
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+*.moc
+
+# Editor / OS
+.vscode/
+.idea/
+.vs/
+*.user
+*.swp
+Thumbs.db
