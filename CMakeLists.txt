@@ -42,6 +42,15 @@ add_executable(SlexionUUPBuilder WIN32
 target_include_directories(SlexionUUPBuilder PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(SlexionUUPBuilder PRIVATE Qt6::Widgets Qt6::Network)
 
+if(MSVC)
+    # src/app.rc already embeds src/app.manifest as RT_MANIFEST id 1 (that is
+    # where the requireAdministrator / DPI awareness settings come from).
+    # CMake would otherwise let the linker generate a second manifest under the
+    # same id, and the link dies with:
+    #     CVTRES : fatal error CVT1100: 资源重复。类型: MANIFEST，名称: 1
+    target_link_options(SlexionUUPBuilder PRIVATE "/MANIFEST:NO")
+endif()
+
 set_target_properties(SlexionUUPBuilder PROPERTIES
     WIN32_EXECUTABLE TRUE
     OUTPUT_NAME "SlexionUUPBuilder"

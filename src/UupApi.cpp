@@ -116,7 +116,7 @@ void UupApi::onSearchReply()
         e.arch    = o.value(QStringLiteral("arch")).toString();
         e.created = static_cast<qint64>(o.value(QStringLiteral("created")).toDouble());
         if (e.uuid.isEmpty()) continue;
-        if (amd64Only && e.arch != QStringLiteral("amd64")) continue;
+        if (m_amd64Only && e.arch != QStringLiteral("amd64")) continue;
         result.push_back(e);
     }
 
