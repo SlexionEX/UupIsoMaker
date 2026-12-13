@@ -435,7 +435,14 @@ void MainWindow::onStart()
     const QString workDir = m_outputEdit->text().trimmed();
     if (workDir.isEmpty() || workDir.contains(QLatin1Char(' '))) {
         QMessageBox::warning(this, QStringLiteral("目录不合法"),
-                             QStringLiteral("官方转换脚本要求路径不含空格。请改到类似 D:\\SlexionUUPWork 的目录。"));
+                             QStringLiteral("官方转换脚本要求路径不含空格。请改到类似 %1 的目录。")
+                                 .arg(QDir::home().filePath(
+#ifdef Q_OS_WIN
+                                     QStringLiteral("SlexionUUPWork")
+#else
+                                     QStringLiteral("uup-work")
+#endif
+                                     )));
         return;
     }
     if (!QDir().mkpath(workDir)) {

@@ -53,18 +53,31 @@ void BuildWorker::start(const QString &zipPath, const QString &workDir)
         return;
     }
 
+    // The official UUP dump package ships a Windows .cmd and a Linux .sh;
+    // pick whichever this platform can actually run.
+#ifdef Q_OS_WIN
     const QString cmd = QDir(workDir).filePath(QStringLiteral("uup_download_windows.cmd"));
     if (!QFileInfo::exists(cmd)) {
         emit finished(false, QStringLiteral("脚本包缺少 uup_download_windows.cmd"), QString());
         return;
     }
-
     emit stageChanged(QStringLiteral("拉取 UUP 文件"));
     emit logLine(QStringLiteral("启动官方脚本（管理员权限已由程序清单继承）…"));
-
     m_process->setWorkingDirectory(workDir);
     m_process->start(QStringLiteral("cmd.exe"),
                      QStringList() << QStringLiteral("/c") << QStringLiteral("uup_download_windows.cmd"));
+#else
+    const QString linuxScript = QDir(workDir).filePath(QStringLiteral("uup_download_linux.sh"));
+    if (!QFileInfo::exists(linuxScript)) {
+        emit finished(false, QStringLiteral("脚本包缺少 uup_download_linux.sh"), QString());
+        return;
+    }
+    emit stageChanged(QStringLiteral("拉取 UUP 文件"));
+    emit logLine(QStringLiteral("启动官方 Linux 脚本（需要 root 权限转换镜像）…"));
+    m_process->setWorkingDirectory(workDir);
+    m_process->start(QStringLiteral("bash"),
+                     QStringList() << QStringLiteral("./uup_download_linux.sh"));
+#endif
 
     if (!m_process->waitForStarted(15000)) {
         emit finished(false, QStringLiteral("无法启动转换脚本：%1").arg(m_process->errorString()), QString());
@@ -76,11 +89,20 @@ void BuildWorker::cancel()
     if (!m_process || m_process->state() == QProcess::NotRunning) return;
     m_cancelled = true;
     emit logLine(QStringLiteral("正在终止转换进程 …"));
-    // Kill the whole process tree: the cmd script spawns aria2c / powershell.
+    // Kill the whole process tree: the script spawns aria2c / powershell.
     QProcess killer;
+#ifdef Q_OS_WIN
     killer.start(QStringLiteral("taskkill.exe"),
                  QStringList() << QStringLiteral("/F") << QStringLiteral("/T")
                                << QStringLiteral("/PID") << QString::number(m_process->processId()));
+#else
+    // No taskkill on Linux. pkill -P takes out the direct children (aria2c is
+    // started in the foreground by the shell script), then the shell itself is
+    // killed below. If pkill is missing the kill() still stops the shell.
+    killer.start(QStringLiteral("pkill"),
+                 QStringList() << QStringLiteral("-TERM") << QStringLiteral("-P")
+                               << QString::number(m_process->processId()));
+#endif
     killer.waitForFinished(5000);
     m_process->kill();
     m_process->waitForFinished(5000);
@@ -89,8 +111,13 @@ void BuildWorker::cancel()
 void BuildWorker::onReadyStdout()
 {
     const QByteArray data = m_process->readAllStandardOutput();
-    // The official scripts are OEM/GBK-flavoured on Chinese Windows.
+    // The official scripts are OEM/GBK-flavoured on Chinese Windows, but plain
+    // UTF-8 on Linux.
+#ifdef Q_OS_WIN
     const QString text = QString::fromLocal8Bit(data);
+#else
+    const QString text = QString::fromUtf8(data);
+#endif
     for (const QString &line : text.split(QLatin1Char('\n'), Qt::SkipEmptyParts))
         handleLine(line.trimmed());
 }
@@ -98,7 +125,11 @@ void BuildWorker::onReadyStdout()
 void BuildWorker::onReadyStderr()
 {
     const QByteArray data = m_process->readAllStandardError();
+#ifdef Q_OS_WIN
     const QString text = QString::fromLocal8Bit(data);
+#else
+    const QString text = QString::fromUtf8(data);
+#endif
     for (const QString &line : text.split(QLatin1Char('\n'), Qt::SkipEmptyParts))
         handleLine(line.trimmed());
 }
@@ -111,6 +142,7 @@ void BuildWorker::handleLine(const QString &line)
     const QString lower = line.toLower();
 
     if (!m_converting && (lower.contains(QStringLiteral("convert-uup.cmd")) ||
+                          lower.contains(QStringLiteral("convert-uup.sh")) ||
                           lower.contains(QStringLiteral("applying image")) ||
                           lower.contains(QStringLiteral("installing ")))) {
         m_converting = true;

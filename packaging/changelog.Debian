@@ -1,0 +1,10 @@
+uupisomaker (1.0.0-1) unstable; urgency=medium
+
+  * First release.
+  * Graphical front end for the UUP Dump conversion scripts: browse Microsoft
+    UUP builds, pick language and edition, download and convert to an
+    installable Windows 10/11 ISO.
+  * Qt 6 is bundled in /usr/lib/uupisomaker so the package does not depend on
+    which Qt version the distribution ships.
+
+ -- Slexion <noreply@slexion.com>  Sun, 13 Dec 2026 00:00:00 +0800

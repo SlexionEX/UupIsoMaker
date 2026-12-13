@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=UUP ISO Maker
+GenericName=Windows ISO Builder
+Comment=从微软 UUP 更新集生成可安装的 Windows 10/11 ISO
+Exec=uupisomaker
+Icon=uupisomaker
+Terminal=false
+Categories=Utility;System;
+Keywords=ISO;Windows;UUP;Microsoft;Builder;
+StartupNotify=true
+StartupWMClass=SlexionUUPBuilder

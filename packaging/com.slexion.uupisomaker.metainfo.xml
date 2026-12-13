@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>com.slexion.uupisomaker</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>UUP ISO Maker</name>
+  <summary>Build installable Windows ISOs from Microsoft UUP files</summary>
+  <description>
+    <p>
+      A graphical front end for the UUP Dump conversion scripts. Browse builds
+      from Microsoft's update servers, pick language and edition, and get a
+      ready-to-install Windows 10 or 11 ISO without touching a command line.
+    </p>
+    <p>
+      The program reuses the official abbodi1406 conversion scripts, so the
+      image source and the checksum/convert logic are identical to UUP Dump.
+    </p>
+    <p>
+      Converting an image needs root privileges (the official script mounts the
+      WIM and runs DISM), so run the program with sudo or grant the helper.
+    </p>
+  </description>
+  <launchable type="desktop-id">uupisomaker.desktop</launchable>
+  <url type="homepage">https://www.slexion.com/</url>
+  <url type="vcs-browser">https://github.com/SlexionEX/UupIsoMaker</url>
+  <provides>
+    <binary>uupisomaker</binary>
+  </provides>
+  <categories>
+    <category>Utility</category>
+    <category>System</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-13">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>
