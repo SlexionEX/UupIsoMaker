@@ -9,9 +9,27 @@ project(SlexionUUPBuilder
 # Qt is located through the standard mechanisms:
 #   cmake -DCMAKE_PREFIX_PATH="<qt>/msvc2022_64" ...
 # or by setting CMAKE_PREFIX_PATH / QT_ROOT_DIR in the environment.
-# No machine-specific path is baked in, so the project builds anywhere.
-if(WIN32 AND NOT DEFINED CMAKE_PREFIX_PATH AND DEFINED ENV{QT_ROOT_DIR})
-    set(CMAKE_PREFIX_PATH "$ENV{QT_ROOT_DIR}" CACHE PATH "Qt 6 kit" FORCE)
+# As a last resort toolchain.ps1 is used to auto-detect a Qt 6 installation
+# (Windows only). No machine-specific path is baked in, so the project builds
+# anywhere.
+if(WIN32 AND NOT DEFINED CMAKE_PREFIX_PATH)
+    if(DEFINED ENV{QT_ROOT_DIR})
+        set(CMAKE_PREFIX_PATH "$ENV{QT_ROOT_DIR}" CACHE PATH "Qt 6 kit" FORCE)
+    elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/toolchain.ps1")
+        find_program(SLEXION_PWSH NAMES pwsh powershell)
+        if(SLEXION_PWSH)
+            execute_process(
+                COMMAND "${SLEXION_PWSH}" -NoProfile -ExecutionPolicy Bypass
+                        -Command ". '${CMAKE_CURRENT_SOURCE_DIR}/toolchain.ps1'; Resolve-QtKit"
+                OUTPUT_VARIABLE _slexion_qt
+                OUTPUT_STRIP_TRAILING_WHITESPACE
+                ERROR_QUIET)
+            if(_slexion_qt AND EXISTS "${_slexion_qt}/lib/cmake/Qt6/Qt6Config.cmake")
+                set(CMAKE_PREFIX_PATH "${_slexion_qt}" CACHE PATH "Qt 6 kit" FORCE)
+                message(STATUS "Qt 6 kit auto-detected: ${_slexion_qt}")
+            endif()
+        endif()
+    endif()
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
