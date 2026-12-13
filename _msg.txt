@@ -1,5 +1,0 @@
-fix: 给 shell/python 脚本加 git 执行位 + .gitattributes 锁 LF
-
-Windows 上 git 不记录 Unix 执行位，clone 出来的 build_linux.sh 是 0644，
-直接 ./build_linux.sh 会 Permission denied。.gitattributes 另外把 .sh/.py
-的换行锁成 LF —— CRLF 的 shebang 在 Linux 上会报 bad interpreter。
