@@ -1,0 +1,7 @@
+# Shell scripts and Python must stay LF.
+#
+# The repo is edited on Windows, where git does not record the Unix execute
+# bit and may rewrite line endings. A CRLF shebang breaks on Linux with
+# "bad interpreter: /bin/bash^M", so pin the endings explicitly.
+*.sh text eol=lf
+*.py text eol=lf
